@@ -1,8 +1,9 @@
 .pricing-app {
  margin-top: 20px;
  /* margin-left: 40vw; */
- width: 100vw;
- height: 100vh;
+ width: 100%;
+ min-height: 60vh;
+ padding: 16px;
  display: flex;
  align-items: center;
  justify-content: center;
@@ -17,8 +18,8 @@
   background-color: white;
   color: #333;
   margin: 0;
-  padding: 55px;
-  width: 80vw;
+  padding: clamp(20px, 4vw, 55px);
+  width: min(900px, 100%);
 }
 
 
@@ -32,9 +33,14 @@
 }
 
 .pricing-app h2 {
-  font-size: 60px;
+  font-size: clamp(36px, 6vw, 60px);
 }
 
 .right {
   margin-right: 0;
+}
+
+.pricing-app ul {
+  list-style: none;
+  margin-top: 12px;
 }

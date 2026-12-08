@@ -6,19 +6,19 @@
     gap: 40px;
     align-items: center;
     justify-content: center;
-    width: 80vw;
+    width: 100%;
+    max-width: 1100px;
     padding: 20px;
     border-radius: 10px;
-    margin-left: -180px;
-    font-size: 24px;
+    font-size: 20px;
   }
   
   .venue_selection,.addons_selection , .meal_selection {
     display: flex;
     flex-wrap: wrap;
     gap: 30px;
-    width: 90vw;
-    margin-left: 250px;
+    width: 100%;
+    justify-content: center;
   }
   
   .venue_main {
@@ -32,15 +32,16 @@
     background-color: #f9f9f9;
     color: #333;
     width: 300px;
+    max-width: 100%;
   }
   .text h1{
-    width: 900px;
-    font-size: 40px;
+    font-size: clamp(24px, 4vw, 40px);
     background-color: #133b6a;
     color: white;
-    width:990px;
-    height: 70px;
-    margin-left: 240px;
+    width: 100%;
+    min-height: 70px;
+    padding: 8px 16px;
+    text-align: center;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -54,14 +55,16 @@
     margin: 0 10px;
   }
   .main_container{
-    display: flex;    
+    display: block;
+    width: 100%;
   }
   .items-information {
     display: flex;
     flex-direction: column;
-    gap: 90px;
-    margin-top: 100px;
-    width: 100vw;
+    gap: 60px;
+    margin-top: 110px;
+    padding: 0 16px 40px;
+    width: 100%;
     align-items: center;
     justify-content: center;
   
@@ -81,9 +84,8 @@
     background-color: #f9f9f9;
     border-radius: 10px;
     padding: 10px;
-    width: 400px;
+    width: min(400px, 100%);
     margin-top: 15px;
-    margin-left: 190px;
   }
   
   .av_data {
@@ -115,11 +117,10 @@
   .meal_selection {
     display: flex;
     flex-wrap: wrap;
-    width: 600px;
+    width: 100%;
     align-items: center;
-    justify-content: flex-start;
+    justify-content: center;
     gap: 20px;
-    margin-left: 280px;
   }
   .meal_selection input[type="checkbox"] {
     width: 20px;
@@ -155,8 +156,9 @@
   }
   .display_box1 {
     margin-top: 20px;
-    overflow-y: auto;
-    height: 300px;
+    overflow: auto;
+    max-height: 300px;
+    width: 100%;
     scrollbar-width: thin;
     scrollbar-color: #b7b4b4 transparent; 
   }
@@ -219,9 +221,8 @@
     font-size: 20px;
   }
   .table_item_data {
-    width: 70vw;
+    width: 100%;
     border-collapse: collapse;
-    margin-left: -6px;
     
   }
   
@@ -248,37 +249,38 @@
   .table_item_data tbody tr:first-child:hover {
     background-color: transparent;
   }
-  navbar {
+  .navbar_event_conference {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    padding: 20px 20px;
+    gap: 12px;
+    padding: 14px 24px;
     background-color:#133b6a;
     color: white;
-    width: 100vw;
+    width: 100%;
   }
   
   .company_logo {
-    font-size: 30px;
+    font-size: clamp(20px, 2.5vw, 30px);
     color: #EFC16B;
     font-weight: 700;
   }
   .nav_links{
     display: flex;
-    gap: 170px;
+    gap: 32px;
   }
   .left_navbar{
-    width: 60vw;
     display: flex;
-    gap: 180px;
-  
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 32px;
   }
   .nav_links a {
     text-decoration: none;
     color: white;
-    margin-right: 20px;
     transition: all 0.3s ease;
-    font-size: 25px;
+    font-size: 22px;
   }
   
   .nav_links a:hover {
@@ -305,7 +307,9 @@
   
   .navbar_event_conference{
     position: fixed;
-    top: 1px;
+    top: 0;
+    left: 0;
+    right: 0;
     z-index: 99;
   }
   .btn-disabled {
@@ -313,26 +317,50 @@
     cursor: not-allowed; /* Change cursor to indicate that the button is not clickable */
   }
   @media (max-width: 700px) {
-    navbar {
-        display: flex;
+    .navbar_event_conference {
         flex-direction: column;
         justify-content: center;
-        align-items: center;
-        padding: 20px 20px;
-        background-color: #133b6a;
-        color: white;
-        width: 100vw;
-    }
-    .nav_links {
-        display: flex;
-        flex-direction: column;
-        gap: 20px;
+        padding: 10px 12px;
+        gap: 6px;
     }
     .left_navbar {
         width: 100%;
-        display: flex;
         justify-content: center;
-        gap: 0;
+        gap: 12px;
     }
-
+    .nav_links {
+        gap: 16px;
+    }
+    .nav_links a { font-size: 18px; }
+    .details_button { font-size: 16px; padding: 6px 12px; }
+    .items-information { margin-top: 150px; }
+    .venue_container { font-size: 18px; padding: 8px; }
+    .venue_main .text { font-size: 22px; }
+    .meal_selection label { font-size: 20px; }
+    .meal_item .meal_cost { font-size: 20px; margin-left: 16px; }
+    .table_item_data th,
+    .table_item_data td { font-size: 15px; padding: 6px; }
+    .total_cost { font-size: 22px; }
 }
+
+  .venue_container > .text {
+    width: 100%;
+  }
+  .button_container {
+    justify-content: center;
+  }
+
+  .total_amount_detail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    padding: 110px 16px 40px;
+  }
+  .render_items {
+    width: 100%;
+    max-width: 1000px;
+  }
+  @media (max-width: 700px) {
+    .total_amount_detail { padding-top: 150px; }
+  }
