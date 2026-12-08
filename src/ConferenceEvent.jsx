@@ -1,10 +1,52 @@
-import React, { useState } from "react";
+import { useState } from "react";
+import PropTypes from "prop-types";
 import "./ConferenceEvent.css";
 import TotalCost from "./TotalCost";
 import { useSelector, useDispatch } from "react-redux";
 import { incrementQuantity, decrementQuantity } from "./venueSlice";
 import { incrementAvQuantity, decrementAvQuantity } from "./avSlice";
 import { toggleMealSelection } from "./mealsSlice";
+import {
+    AUDITORIUM,
+    MAX_AUDITORIUMS,
+    calculateSectionCost,
+    buildSelectedItems,
+    lineSubtotal,
+} from "./costs";
+
+// Detalle de lo elegido (tabla de venue, add-ons y comidas)
+const ItemsDisplay = ({ items, numberOfPeople }) => (
+    <div className="display_box1">
+        {items.length === 0 && <p>No items selected</p>}
+        {items.length > 0 && (
+            <table className="table_item_data">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Unit Cost</th>
+                        <th>Quantity</th>
+                        <th>Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {items.map((item) => (
+                        <tr key={`${item.type}-${item.name}`}>
+                            <td>{item.name}</td>
+                            <td>${item.cost}</td>
+                            <td>{item.type === "meals" ? `For ${numberOfPeople} people` : item.quantity}</td>
+                            <td>${lineSubtotal(item, numberOfPeople)}</td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        )}
+    </div>
+);
+
+ItemsDisplay.propTypes = {
+    items: PropTypes.array.isRequired,
+    numberOfPeople: PropTypes.number.isRequired,
+};
 
 
 const ConferenceEvent = () => {
@@ -13,16 +55,15 @@ const ConferenceEvent = () => {
     const venueItems = useSelector((state) => state.venue);
     const avItems = useSelector((state) => state.av);
     const dispatch = useDispatch();
-    const remainingAuditoriumQuantity = 3 - venueItems.find(item => item.name === "Auditorium Hall (Capacity:200)").quantity;
+    const remainingAuditoriumQuantity = MAX_AUDITORIUMS - venueItems.find(item => item.name === AUDITORIUM).quantity;
     const mealsItems = useSelector((state) => state.meals);
 
     const handleToggleItems = () => {
-        console.log("handleToggleItems called");
         setShowItems(!showItems);
     };
 
     const handleAddToCart = (index) => {
-        if (venueItems[index].name === "Auditorium Hall (Capacity:200)" && venueItems[index].quantity >= 3) {
+        if (venueItems[index].name === AUDITORIUM && venueItems[index].quantity >= MAX_AUDITORIUMS) {
           return; 
         }
         dispatch(incrementQuantity(index));
@@ -44,107 +85,15 @@ const ConferenceEvent = () => {
     };
 
     const handleMealSelection = (index) => {
-        const item = mealsItems[index];
-	    if (item.selected && item.type === "mealForPeople") {
-		// Ensure numberOfPeople is set before toggling selection
-		const newNumberOfPeople = item.selected ? numberOfPeople : 0;
-		dispatch(toggleMealSelection(index, newNumberOfPeople));
-	    }
-	    else {
-		dispatch(toggleMealSelection(index));
-	}
-       
+        dispatch(toggleMealSelection(index));
     };
 
-    const getItemsFromTotalCost = () => {
-        const items = [];
-        venueItems.forEach((item) => {
-            if (item.quantity > 0) {
-              items.push({ ...item, type: "venue" });
-            }
-          });
-          avItems.forEach((item) => {
-            if (
-              item.quantity > 0 &&
-              !items.some((i) => i.name === item.name && i.type === "av")
-            ) {
-              items.push({ ...item, type: "av" });
-            }
-          });
-          mealsItems.forEach((item) => {
-            if (item.selected) {
-              const itemForDisplay = { ...item, type: "meals" };
-              if (item.numberOfPeople) {
-                itemForDisplay.numberOfPeople = numberOfPeople;
-              }
-              items.push(itemForDisplay);
-            }
-          });
-    };
+    const items = buildSelectedItems(venueItems, avItems, mealsItems);
 
-    const items = getItemsFromTotalCost();
-        console.log(items);
-        return <>
-            <div className="display_box1">
-                {items.length === 0 && <p>No items selected</p>}
-                <table className="table_item_data">
-                    <thead>
-                        <tr>
-                            <th>Name</th>
-                            <th>Unit Cost</th>
-                            <th>Quantity</th>
-                            <th>Subtotal</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {items.map((item, index) => (
-                            <tr key={index}>
-                                <td>{item.name}</td>
-                                <td>${item.cost}</td>
-                                <td>
-                                    {item.type === "meals" || item.numberOfPeople
-                                    ? ` For ${numberOfPeople} people`
-                                    : item.quantity}
-                                </td>
-                                <td>{item.type === "meals" || item.numberOfPeople
-                                    ? `${item.cost * numberOfPeople}`
-                                    : `${item.cost * item.quantity}`}
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            </div>
-        </>
-};
-    const ItemsDisplay = ({ items }) => {
-
-    };
-
-    // Función de costo total actualizada para calcular "venue" y "av"
-    const calculateTotalCost = (section) => {
-        let totalCost = 0;
-        if (section === "venue") {
-          venueItems.forEach((item) => {
-            totalCost += item.cost * item.quantity;
-          });
-        } else if (section === "av") {
-          avItems.forEach((item) => {
-            totalCost += item.cost * item.quantity;
-          });
-        } else if (section === "meals") {
-            mealsItems.forEach((item) => {
-                if (item.selected) {
-                  totalCost += item.cost * numberOfPeople;
-                }
-              });
-        }
-        return totalCost;
-    };
     // 1. Primero calculamos los costos individuales
-    const venueTotalCost = calculateTotalCost("venue");
-    const avTotalCost = calculateTotalCost("av");
-    const mealsTotalCost = calculateTotalCost("meals");
+    const venueTotalCost = calculateSectionCost("venue", venueItems);
+    const avTotalCost = calculateSectionCost("av", avItems);
+    const mealsTotalCost = calculateSectionCost("meals", mealsItems, numberOfPeople);
 
     // 2. Luego armamos el objeto agrupador
     const totalCosts = {
@@ -152,9 +101,6 @@ const ConferenceEvent = () => {
         av: avTotalCost,
         meals: mealsTotalCost,
     };
-
-    // 3. ¡Aquí colocas tu nueva variable con la suma total!
-    const total_amount = totalCosts.venue + totalCosts.av + totalCosts.meals;
 
     const navigateToProducts = (idType) => {
         if (idType == '#venue' || idType == '#addons' || idType == '#meals') {
@@ -166,7 +112,7 @@ const ConferenceEvent = () => {
 
     return (
         <>
-            <navbar className="navbar_event_conference">
+            <nav className="navbar_event_conference">
                 <div className="company_logo">Conference Expense Planner</div>
                 <div className="left_navbar">
                     <div className="nav_links">
@@ -174,11 +120,11 @@ const ConferenceEvent = () => {
                         <a href="#addons" onClick={() => navigateToProducts('#addons')}>Add-ons</a>
                         <a href="#meals" onClick={() => navigateToProducts('#meals')}>Meals</a>
                     </div>
-                    <button className="details_button" onClick={() => setShowItems(!showItems)}>
+                    <button className="details_button" onClick={handleToggleItems}>
                         Show Details
                     </button>
                 </div>
-            </navbar>
+            </nav>
             <div className="main_container">
                 {!showItems
                     ?
@@ -197,7 +143,7 @@ const ConferenceEvent = () => {
                                       <div className="text">{item.name}</div>
                                       <div>${item.cost}</div>
                                       <div className="button_container">
-                                        {venueItems[index].name === "Auditorium Hall (Capacity:200)" ? (
+                                        {venueItems[index].name === AUDITORIUM ? (
                                           <>
                                           <button
                                             className={venueItems[index].quantity === 0 ? "btn-warning btn-disabled" : "btn-minus btn-warning"}
@@ -306,23 +252,17 @@ const ConferenceEvent = () => {
                         </div>
                     ) : (
                     <div className="total_amount_detail">
-                        {/* 1. Mostramos el costo total en el h2 con su ID correspondiente */}
-                        <h2 id="pre_fee_cost_display" className="price">
-                            ${total_amount}
-                        </h2>
-
-                        {/* 2. Renderizamos los detalles usando la propiedad ItemsDisplay */}
-                        <div className="render_items">
-                            <ItemsDisplay />
+                                                <div className="render_items">
+                            <ItemsDisplay items={items} numberOfPeople={numberOfPeople} />
                         </div>
 
-                        {/* Tu componente TotalCost original que ya tenías */}
-                        <TotalCost totalCosts={totalCosts} handleClick={handleToggleItems} ItemsDisplay={() => <ItemsDisplay items={items} />} />
+                        <TotalCost totalCosts={totalCosts} />
                     </div>
                     )
                 }
             </div>
         </>
     );
+};
 
 export default ConferenceEvent;
