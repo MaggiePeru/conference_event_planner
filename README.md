@@ -4,7 +4,7 @@
 ![React](https://img.shields.io/badge/React-18-61dafb)
 ![Redux Toolkit](https://img.shields.io/badge/Redux_Toolkit-2-764abc)
 
-**Demo:** https://maggieperu.github.io/conference_event_planner/ *(disponible cuando GitHub Pages esté activado)*
+**Demo:** https://maggieperu.github.io/conference_event_planner/
 
 Aplicación en **React + Redux Toolkit** para presupuestar un evento: eliges **salones**, **equipos de audio y video** y **comidas** (según el número de asistentes) y obtienes el desglose y el costo total. Proyecto del curso de React de IBM (Coursera).
 
